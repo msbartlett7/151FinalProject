@@ -1,6 +1,7 @@
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 /** Currency wallet and point-buy progression for one player. */
 public class PlayerProgress {
@@ -13,6 +14,7 @@ public class PlayerProgress {
     private ClassGear classGear;
     private final List<Potion> potions = new ArrayList<>();
     private static final int POINT_COST = 10;
+    private static final Random COMBAT_RANDOM = new Random();
 
     public PlayerProgress(CombatClass combatClass) { this(combatClass, 0); }
 
@@ -48,6 +50,8 @@ public class PlayerProgress {
             + (classGear == null ? 0 : classGear.getAttackBonus()); }
     public int getDefense() { return combatClass.getDefense() + (armor == null ? 0 : armor.getDefenseBonus())
             + (classGear == null ? 0 : classGear.getDefenseBonus()); }
+    public int getAccuracy() { return combatClass.getAccuracy(); }
+    public int getDodge() { return combatClass.getDodge(); }
     public int getCurrentHealth() { return currentHealth; }
     public Weapon getWeapon() { return weapon; }
     public Armor getArmor() { return armor; }
@@ -122,5 +126,37 @@ public class PlayerProgress {
         int taken = Math.min(amount, currentHealth);
         currentHealth -= taken;
         return taken;
+    }
+
+    /** Performs a basic attack against a target. Returns damage dealt, or zero on a miss. */
+    public int attack(PlayerProgress target) {
+        return attack(target, getAttack(), COMBAT_RANDOM);
+    }
+
+    /** Uses this class's signature ability against a target. Returns damage dealt, or zero on a miss. */
+    public int useAbility(PlayerProgress target) {
+        return combatClass.getAbility().use(this, target, COMBAT_RANDOM);
+    }
+
+    /** Performs a basic attack using a supplied random source, useful for deterministic combat simulations. */
+    public int attack(PlayerProgress target, Random random) {
+        return attack(target, getAttack(), random);
+    }
+
+    /** Uses the class ability using a supplied random source. */
+    public int useAbility(PlayerProgress target, Random random) {
+        return combatClass.getAbility().use(this, target, random);
+    }
+
+    int resolveAttack(PlayerProgress target, int bonusDamage, Random random) {
+        if (target == null) throw new IllegalArgumentException("target cannot be null");
+        if (random == null) throw new IllegalArgumentException("random cannot be null");
+        int hitChance = Math.max(0, Math.min(100, getAccuracy() - target.getDodge()));
+        if (random.nextInt(100) >= hitChance) return 0;
+        return target.takeDamage(Math.max(0, Math.addExact(getAttack(), bonusDamage) - target.getDefense()));
+    }
+
+    private int attack(PlayerProgress target, int power, Random random) {
+        return resolveAttack(target, power - getAttack(), random);
     }
 }

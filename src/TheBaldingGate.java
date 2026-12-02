@@ -47,6 +47,10 @@ public class TheBaldingGate {
                 } else {
                     System.out.println(progress.getCombatClass().getName() + " | HP " + progress.getMaxHealth()
                             + " | Attack " + progress.getAttack() + " | Defense " + progress.getDefense()
+                            + " | Accuracy " + progress.getAccuracy() + "% | Dodge " + progress.getDodge() + "%"
+                            + " | Ability " + progress.getCombatClass().getAbility().getName() + " (+"
+                            + progress.getCombatClass().getAbility().getBonusDamage() + " damage): "
+                            + progress.getCombatClass().getAbility().getDescription()
                             + " | unspent points " + progress.getUnspentPoints());
                 }
             }

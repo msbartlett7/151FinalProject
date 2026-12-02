@@ -21,7 +21,7 @@ public class TaskBoard {
         add("Comeback", "Win after falling below half health during the fight.", 16);
         add("Veteran", "Win five combat encounters.", 25);
         add("Elite Slayer", "Defeat an elite nonplayer enemy.", 25);
-        add("Champion", "Win a final or boss encounter.", 30);
+        add("Polish the Balding Gate", "Help the mayor of the town by polishing the .", 30);
     }
 
     private void add(String title, String description, int reward) {
